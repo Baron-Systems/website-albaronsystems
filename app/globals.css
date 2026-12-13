@@ -139,3 +139,31 @@ body {
     transform: none;
   }
 }
+
+/* ───────── Inline editing (only rendered inside /admin/edit) ───────── */
+[data-editable] {
+  outline: 1.5px dashed transparent;
+  outline-offset: 4px;
+  border-radius: 4px;
+  cursor: text;
+  min-width: 1ch;
+  transition: outline-color 0.15s ease, background-color 0.15s ease;
+}
+[data-editable]:hover {
+  outline-color: rgba(179, 137, 66, 0.75);
+}
+[data-editable]:focus {
+  outline: 2px solid #b38942;
+  background-color: rgba(179, 137, 66, 0.1);
+}
+[data-editable]:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.4;
+  font-weight: 400;
+}
+
+/* Everything visible at once while editing; no hidden scroll-reveals. */
+.edit-mode .reveal {
+  opacity: 1 !important;
+  transform: none !important;
+}

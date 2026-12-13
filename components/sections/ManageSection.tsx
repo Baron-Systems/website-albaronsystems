@@ -1,21 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-
-const features = [
-  "المبيعات",
-  "المشتريات",
-  "المخزون والمستودعات",
-  "الحسابات",
-  "نقاط البيع",
-  "العملاء والموردون",
-  "التحصيل والذمم",
-  "التقارير ولوحات المعلومات",
-  "الفروع",
-  "التوزيع",
-  "إدارة العمليات",
-  "المتابعة والتحليل",
-];
+import type { HomeContent } from "@/lib/content/types";
+import { AddItem, E, EImage, ItemTools, useDraft } from "@/components/edit/EditContext";
+import { defaultHome } from "@/lib/content/defaults/home";
 
 function useReveal() {
   const ref = useRef<HTMLDivElement>(null);
@@ -40,7 +28,12 @@ function useReveal() {
   return ref;
 }
 
-export default function ManageSection() {
+export default function ManageSection({
+  content,
+}: {
+  content: HomeContent["manage"];
+}) {
+  const c = useDraft(content, "manage");
   const containerRef = useReveal();
 
   return (
@@ -53,27 +46,27 @@ export default function ManageSection() {
           {/* Text Content */}
           <div className="lg:w-[40%] reveal">
             <span className="inline-block text-gold font-bold text-xs tracking-[0.2em] mb-4">
-              01 / MANAGE
+              <E path="manage.kicker">{c.kicker}</E>
             </span>
             <h2 className="text-navy font-extrabold text-3xl md:text-4xl lg:text-5xl leading-[1.15] mb-6">
-              كل عملياتك مترابطة في منظومة واحدة.
+              <E path="manage.title">{c.title}</E>
             </h2>
             <p className="text-navy/60 text-lg leading-relaxed mb-10">
-              منظومة تساعدك على إدارة أعمالك وعملياتك اليومية من مكان واحد.
-              مناسبة لشركة، مؤسسة، متجر، موزع، مصنع، صيدلية، مقدم خدمات أو أي
-              نشاط يحتاج إلى إدارة عملياته.
+              <E path="manage.text" multiline>{c.text}</E>
             </p>
 
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-              {features.map((f) => (
+              {c.features.map((f, i) => (
                 <div
-                  key={f}
-                  className="flex items-center gap-2 text-navy/70 text-sm font-medium"
+                  key={i}
+                  className="relative flex items-center gap-2 text-navy/70 text-sm font-medium"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
-                  {f}
+                  <E path={`manage.features.${i}`}>{f}</E>
+                  <ItemTools path="manage.features" index={i} count={c.features.length} />
                 </div>
               ))}
+              <AddItem path="manage.features" template="ميزة جديدة" />
             </div>
           </div>
 
@@ -83,11 +76,10 @@ export default function ManageSection() {
             className="lg:w-[60%] w-full reveal"
             style={{ transitionDelay: "150ms" }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/business-system-main.png"
-              alt="منظومة أنظمة البارون — لوحة إدارة الأعمال مع نقطة البيع والتقارير وخط ترابط المبيعات والمخزون والحسابات والعميل"
-              draggable={false}
+            <EImage
+              path="manage.image"
+              image={c.image}
+              original={defaultHome.manage.image.src}
               className="w-full h-auto object-contain drop-shadow-[0_30px_60px_rgba(1,35,80,0.15)]"
             />
           </div>

@@ -1,32 +1,35 @@
 import React from "react";
 import Link from "next/link";
+import { getContact, getSolutionList } from "@/lib/content";
+import { emailHref, phoneHref, whatsappHref } from "@/lib/content/links";
 
-const solutionLinks = [
-  { label: "أنظمة إدارة الأعمال", href: "/solutions/business-systems" },
-  { label: "الحلول المخصصة", href: "/solutions/custom-solutions" },
-  { label: "المنصات الرقمية", href: "/solutions/digital-experiences" },
-  { label: "نقاط البيع والتجهيز", href: "/solutions/pos-equipment" },
-  { label: "التشغيل", href: "/solutions/implementation" },
-  { label: "التسويق والنمو", href: "/solutions/growth" },
-];
 
 const companyLinks = [
   { label: "عن البارون", href: "/#about" },
   { label: "كيف نعمل", href: "/#how-we-work" },
+  { label: "الأخبار", href: "/news" },
+  { label: "المقالات", href: "/articles" },
+  { label: "المعرض", href: "/gallery" },
   { label: "تواصل معنا", href: "/#contact" },
 ];
 
-const contactLinks = [
-  { label: "الهاتف", href: "tel:" },
-  { label: "واتساب", href: "https://wa.me/" },
-  { label: "البريد الإلكتروني", href: "mailto:" },
-];
-
-const navGroups = [
-  { title: "الحلول", links: solutionLinks },
-  { title: "الشركة", links: companyLinks },
-  { title: "التواصل", links: contactLinks },
-];
+function getNavGroups() {
+  const contact = getContact();
+  const solutionLinks = getSolutionList().map((s) => ({
+    label: s.name,
+    href: `/solutions/${encodeURIComponent(s.slug)}`,
+  }));
+  const contactLinks = [
+    { label: "الهاتف", href: phoneHref(contact) },
+    { label: "واتساب", href: whatsappHref(contact) },
+    { label: "البريد الإلكتروني", href: emailHref(contact) },
+  ];
+  return [
+    { title: "الحلول", links: solutionLinks },
+    { title: "الشركة", links: companyLinks },
+    { title: "التواصل", links: contactLinks },
+  ];
+}
 
 /* A mark with the brand's gold accent dot restored over the white version */
 function BaronMark({ size }: { size: number }) {
@@ -72,6 +75,8 @@ function NavGroup({ title, links }: { title: string; links: { label: string; hre
 }
 
 export default function Footer() {
+  const navGroups = getNavGroups();
+
   return (
     <footer className="bg-navy text-white">
       <div className="mx-auto max-w-[1400px] px-6 lg:px-10 py-10 lg:py-12">

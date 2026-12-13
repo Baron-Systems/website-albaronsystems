@@ -1,31 +1,15 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import type { HomeContent } from "@/lib/content/types";
+import { AddItem, E, ItemTools, useDraft } from "@/components/edit/EditContext";
 
-const steps = [
-  {
-    num: "01",
-    title: "نفهم",
-    desc: "نفهم طبيعة العمل والتحديات والاحتياجات.",
-  },
-  {
-    num: "02",
-    title: "نصمم ونبني",
-    desc: "نحدد الحل ونخصصه أو نطوره.",
-  },
-  {
-    num: "03",
-    title: "نجهز ونشغّل",
-    desc: "نجهز البيانات والمستخدمين والتشغيل.",
-  },
-  {
-    num: "04",
-    title: "نستمر ونطوّر",
-    desc: "دعم، متابعة وتطوير مستمر.",
-  },
-];
-
-export default function HowWeWorkSection() {
+export default function HowWeWorkSection({
+  content,
+}: {
+  content: HomeContent["howWeWork"];
+}) {
+  const c = useDraft(content, "howWeWork");
   const [revealed, setRevealed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -59,34 +43,38 @@ export default function HowWeWorkSection() {
           }`}
         >
           <h2 className="text-navy font-extrabold text-4xl md:text-5xl lg:text-6xl mb-5">
-            كيف نعمل معك
+            <E path="howWeWork.title">{c.title}</E>
           </h2>
           <p className="text-navy/60 text-lg md:text-xl">
-            من فهم احتياجك إلى تشغيل الحل وتطويره.
+            <E path="howWeWork.lead" multiline>{c.lead}</E>
           </p>
         </div>
 
         {/* 4 compact stages */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
-          {steps.map((step, i) => (
+          {c.steps.map((step, i) => (
             <div
-              key={step.num}
+              key={i}
               className={`relative flex flex-col gap-4 pt-6 border-t-2 border-navy/8 transition-all duration-700 ${
                 revealed ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
               }`}
               style={{ transitionDelay: `${i * 120}ms` }}
             >
+              <ItemTools path="howWeWork.steps" index={i} count={c.steps.length} min={1} />
               <span className="text-gold font-bold text-3xl md:text-4xl tracking-wider">
-                {step.num}
+                <E path={`howWeWork.steps.${i}.num`}>{step.num}</E>
               </span>
               <h3 className="text-navy font-bold text-xl md:text-2xl">
-                {step.title}
+                <E path={`howWeWork.steps.${i}.title`}>{step.title}</E>
               </h3>
               <p className="text-navy/60 text-sm leading-relaxed">
-                {step.desc}
+                <E path={`howWeWork.steps.${i}.desc`} multiline>{step.desc}</E>
               </p>
             </div>
           ))}
+        </div>
+        <div className="mt-6">
+          <AddItem path="howWeWork.steps" template={{ num: "0" + (c.steps.length + 1), title: "مرحلة جديدة", desc: "وصف المرحلة." }} label="إضافة مرحلة" max={8} />
         </div>
       </div>
     </section>

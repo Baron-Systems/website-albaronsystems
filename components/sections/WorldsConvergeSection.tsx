@@ -1,10 +1,17 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import type { HomeContent } from "@/lib/content/types";
+import { E, useDraft } from "@/components/edit/EditContext";
 
 /* Compact transition strip — the "one system" idea is already covered
    by the Hero and the Manage section, so this stays a single line. */
-export default function WorldsConvergeSection() {
+export default function WorldsConvergeSection({
+  content,
+}: {
+  content: HomeContent["converge"];
+}) {
+  const c = useDraft(content, "converge");
   const [revealed, setRevealed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -47,8 +54,8 @@ export default function WorldsConvergeSection() {
             revealed ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
           }`}
         >
-          حلول مختلفة.{" "}
-          <span className="text-gold">منظومة واحدة تتشكل حول عملك.</span>
+          <E path="converge.text" multiline>{c.text}</E>{" "}
+          <span className="text-gold"><E path="converge.accent">{c.accent}</E></span>
         </p>
       </div>
     </section>

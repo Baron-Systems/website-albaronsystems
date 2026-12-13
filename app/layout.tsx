@@ -10,6 +10,8 @@ const cairo = localFont({
 });
 
 export const metadata: Metadata = {
+  // Public site address, used for absolute share-image URLs (og:image).
+  metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   title: "Al Baron Systems — أنظمة البارون",
   description:
     "نبني ونربط ونشغّل الحلول التي يحتاجها عملك. أنظمة أعمال، حلول مخصصة، منصات رقمية، تجهيز وتشغيل وتسويق.",

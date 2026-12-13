@@ -2,8 +2,15 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import OperateFlowViz from "@/components/visuals/OperateFlowViz";
+import type { HomeContent } from "@/lib/content/types";
+import { E, useDraft } from "@/components/edit/EditContext";
 
-export default function OperateSection() {
+export default function OperateSection({
+  content,
+}: {
+  content: HomeContent["operate"];
+}) {
+  const c = useDraft(content, "operate");
   const [revealed, setRevealed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -38,14 +45,13 @@ export default function OperateSection() {
             }`}
           >
             <span className="inline-block text-gold font-bold text-xs tracking-[0.2em] mb-4">
-              05 / OPERATE
+              <E path="operate.kicker">{c.kicker}</E>
             </span>
             <h2 className="text-navy font-extrabold text-3xl md:text-4xl lg:text-5xl leading-[1.15] mb-6">
-              التقنية وحدها لا تكفي.
+              <E path="operate.title">{c.title}</E>
             </h2>
             <p className="text-navy/60 text-lg leading-relaxed">
-              نساعدك على تجهيز النظام والبيانات والعمليات حتى يصبح الحل قابلًا
-              للاستخدام الفعلي داخل العمل.
+              <E path="operate.text" multiline>{c.text}</E>
             </p>
           </div>
 

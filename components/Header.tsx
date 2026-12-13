@@ -4,24 +4,42 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SolutionsMegaMenu from "./SolutionsMegaMenu";
+import type { SolutionSummary } from "@/lib/content/types";
 
-const navItems = [
+interface NavItem {
+  label: string;
+  href: string;
+  hasMega?: boolean;
+  children?: { label: string; href: string }[];
+}
+
+const mediaLinks = [
+  { label: "الأخبار", href: "/news" },
+  { label: "المقالات", href: "/articles" },
+  { label: "المعرض", href: "/gallery" },
+];
+
+const navItems: NavItem[] = [
   { label: "الحلول", href: "/#solutions", hasMega: true },
-  { label: "كيف نعمل", href: "/#how-we-work", hasMega: false },
-  { label: "لماذا البارون", href: "/#why-albaron", hasMega: false },
-  { label: "عن البارون", href: "/#about", hasMega: false },
-  { label: "تواصل معنا", href: "/#contact", hasMega: false },
+  { label: "كيف نعمل", href: "/#how-we-work" },
+  { label: "لماذا البارون", href: "/#why-albaron" },
+  { label: "المركز الإعلامي", href: "/news", children: mediaLinks },
+  { label: "عن البارون", href: "/#about" },
+  { label: "تواصل معنا", href: "/#contact" },
 ];
 
 export default function Header({
   variant = "light",
+  solutions,
 }: {
   variant?: "light" | "dark";
+  solutions: SolutionSummary[];
 }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [overDark, setOverDark] = useState(variant === "dark");
   const [megaOpen, setMegaOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const megaTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -34,6 +52,7 @@ export default function Header({
     setScrolled(false);
     setOverDark(variant === "dark");
     setMegaOpen(false);
+    setDropdownOpen(false);
     setMobileOpen(false);
   }
 
@@ -80,6 +99,15 @@ export default function Header({
     megaTimeoutRef.current = setTimeout(() => setMegaOpen(false), 180);
   };
 
+  const dropdownTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const handleDropdownEnter = () => {
+    if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
+    setDropdownOpen(true);
+  };
+  const handleDropdownLeave = () => {
+    dropdownTimeoutRef.current = setTimeout(() => setDropdownOpen(false), 180);
+  };
+
   return (
     <header
       ref={headerRef}
@@ -119,24 +147,26 @@ export default function Header({
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1">
             {navItems.map((item) => (
               <div
                 key={item.label}
                 className="relative"
-                onMouseEnter={item.hasMega ? handleMegaEnter : undefined}
-                onMouseLeave={item.hasMega ? handleMegaLeave : undefined}
+                onMouseEnter={item.hasMega ? handleMegaEnter : item.children ? handleDropdownEnter : undefined}
+                onMouseLeave={item.hasMega ? handleMegaLeave : item.children ? handleDropdownLeave : undefined}
+                onFocus={item.children ? handleDropdownEnter : undefined}
+                onBlur={item.children ? handleDropdownLeave : undefined}
               >
                 <Link
                   href={item.href}
-                  className={`relative px-4 py-2 text-[15px] lg:text-base font-semibold transition-colors duration-300 rounded-md ${
+                  className={`relative px-2.5 xl:px-4 py-2 text-[15px] xl:text-base font-semibold whitespace-nowrap transition-colors duration-300 rounded-md ${
                     darkTop
                       ? "text-ivory/90 hover:text-gold hover:bg-white/5"
                       : "text-navy/80 hover:text-navy hover:bg-navy/[0.03]"
                   }`}
                 >
                   {item.label}
-                  {item.hasMega && (
+                  {(item.hasMega || item.children) && (
                     <span className="inline-block ms-1 text-[10px] opacity-50">
                       ▼
                     </span>
@@ -149,7 +179,23 @@ export default function Header({
                     onMouseEnter={handleMegaEnter}
                     onMouseLeave={handleMegaLeave}
                   >
-                    <SolutionsMegaMenu />
+                    <SolutionsMegaMenu solutions={solutions} />
+                  </div>
+                )}
+
+                {item.children && dropdownOpen && (
+                  <div className="absolute top-full right-0 pt-3 animate-fade-in">
+                    <div className="min-w-[200px] rounded-xl border border-navy/8 bg-white p-2 shadow-xl shadow-navy/10">
+                      {item.children.map((child) => (
+                        <Link
+                          key={child.href}
+                          href={child.href}
+                          className="block rounded-lg px-4 py-2.5 text-[15px] font-semibold text-navy/80 transition-colors hover:bg-ivory hover:text-gold-dark"
+                        >
+                          {child.label}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -203,7 +249,7 @@ export default function Header({
       {mobileOpen && (
         <div className="lg:hidden bg-white/95 backdrop-blur-xl border-t border-navy/5 overflow-hidden animate-slide-down">
           <div className="mx-auto max-w-[1400px] px-6 py-6 flex flex-col gap-2">
-            {navItems.map((item) => (
+            {navItems.flatMap((item) => (item.children ?? [item])).map((item) => (
               <Link
                 key={item.label}
                 href={item.href}

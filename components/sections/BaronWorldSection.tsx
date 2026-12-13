@@ -2,15 +2,9 @@
 
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
+import type { HomeContent, SolutionSummary } from "@/lib/content/types";
+import { E, useDraft } from "@/components/edit/EditContext";
 
-const chapters = [
-  { num: "01", label: "MANAGE", title: "أنظمة إدارة الأعمال", desc: "منظومة تربط المبيعات والمخزون والحسابات والعمليات.", href: "/solutions/business-systems" },
-  { num: "02", label: "BUILD", title: "الأنظمة والحلول المخصصة", desc: "حلول تُبنى حول طريقة عملك الفعلية.", href: "/solutions/custom-solutions" },
-  { num: "03", label: "CONNECT", title: "التجارب والمنصات الرقمية", desc: "مواقع ومنصات تعمل كجزء من منظومة أعمالك.", href: "/solutions/digital-experiences" },
-  { num: "04", label: "EQUIP", title: "نقاط البيع والتجهيز التقني", desc: "أجهزة وبرمجيات نقاط بيع تعمل معًا.", href: "/solutions/pos-equipment" },
-  { num: "05", label: "OPERATE", title: "تجهيز وتشغيل الأعمال", desc: "تجهيز البيانات والمستخدمين حتى التشغيل الفعلي.", href: "/solutions/implementation" },
-  { num: "06", label: "GROW", title: "التسويق والنمو", desc: "محتوى وحملات ونتائج مرتبطة بالمبيعات.", href: "/solutions/growth" },
-];
 
 function useReveal() {
   const ref = useRef<HTMLDivElement>(null);
@@ -35,7 +29,15 @@ function useReveal() {
   return ref;
 }
 
-export default function BaronWorldSection() {
+export default function BaronWorldSection({
+  content,
+  solutions,
+}: {
+  content: HomeContent["solutions"];
+  /** One card per listed solution, in order. */
+  solutions: SolutionSummary[];
+}) {
+  const c = useDraft(content, "solutions");
   const containerRef = useReveal();
 
   return (
@@ -50,32 +52,31 @@ export default function BaronWorldSection() {
         {/* Header */}
         <div className="text-center mb-20 reveal">
           <h2 className="text-navy font-extrabold text-4xl md:text-5xl lg:text-6xl mb-6">
-            حلول البارون
+            <E path="solutions.title">{c.title}</E>
           </h2>
           <p className="text-navy/60 text-lg md:text-xl leading-relaxed max-w-3xl mx-auto">
-            حلول مترابطة تغطي إدارة العمل، الأنظمة المخصصة، التواجد الرقمي،
-            التشغيل، التجهيز والنمو — ويتم تشكيلها بما يناسب طبيعة كل عمل.
+            <E path="solutions.lead" multiline>{c.lead}</E>
           </p>
         </div>
 
         {/* Chapters Grid — not cards, but editorial chapters */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
-          {chapters.map((ch, idx) => (
+          {solutions.map((ch, idx) => (
             <Link
-              key={ch.num}
-              href={ch.href}
+              key={ch.slug}
+              href={`/solutions/${encodeURIComponent(ch.slug)}`}
               className="group relative flex flex-col gap-4 py-8 border-t-2 border-navy/8 hover:border-gold transition-colors duration-500 reveal"
               style={{ transitionDelay: `${idx * 80}ms` }}
             >
               <span className="text-gold font-bold text-xs tracking-[0.2em]">
-                {ch.num} / {ch.label}
+                {ch.num} / <E doc={`solution:${ch.slug}`} path="label">{ch.label}</E>
               </span>
               <h3 className="text-navy font-bold text-xl md:text-2xl group-hover:text-navy-light transition-colors duration-300">
-                {ch.title}
+                <E doc={`solution:${ch.slug}`} path="name">{ch.name}</E>
               </h3>
-              <p className="text-navy/50 text-sm leading-relaxed">{ch.desc}</p>
+              <p className="text-navy/50 text-sm leading-relaxed"><E doc={`solution:${ch.slug}`} path="summary" multiline>{ch.summary}</E></p>
               <div className="mt-auto flex items-center gap-2 text-navy/40 group-hover:text-gold transition-colors duration-300">
-                <span className="text-sm font-medium">استكشف أكثر</span>
+                <span className="text-sm font-medium"><E path="solutions.moreLabel">{c.moreLabel}</E></span>
                 <svg
                   width="16"
                   height="16"

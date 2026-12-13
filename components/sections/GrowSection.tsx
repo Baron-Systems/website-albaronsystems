@@ -2,8 +2,15 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import GrowJourneyViz from "@/components/visuals/GrowJourneyViz";
+import type { HomeContent } from "@/lib/content/types";
+import { AddItem, E, ItemTools, useDraft } from "@/components/edit/EditContext";
 
-export default function GrowSection() {
+export default function GrowSection({
+  content,
+}: {
+  content: HomeContent["grow"];
+}) {
+  const c = useDraft(content, "grow");
   const [revealed, setRevealed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -38,33 +45,28 @@ export default function GrowSection() {
             }`}
           >
             <span className="inline-block text-gold font-bold text-xs tracking-[0.2em] mb-4">
-              06 / GROW
+              <E path="grow.kicker">{c.kicker}</E>
             </span>
             <h2 className="text-navy font-extrabold text-3xl md:text-4xl lg:text-5xl leading-[1.15] mb-6">
-              مش بس ننظم أعمالك…
+              <E path="grow.titleLine1">{c.titleLine1}</E>
               <br />
-              نساعدك تنمّيها.
+              <E path="grow.titleLine2">{c.titleLine2}</E>
             </h2>
             <p className="text-navy/60 text-lg leading-relaxed mb-8">
-              نربط التقنية بالتواجد والنمو والوصول إلى العملاء.
+              <E path="grow.text" multiline>{c.text}</E>
             </p>
             <ul className="flex flex-col gap-3">
-              {[
-                "إدارة المحتوى والهوية البصرية",
-                "التصاميم والفيديوهات الإعلانية",
-                "الحملات التسويقية وصفحات الهبوط",
-                "إدارة قنوات التواصل",
-                "ربط التسويق بالمبيعات",
-                "قياس النتائج وتطوير تجربة العميل",
-              ].map((item) => (
+              {c.items.map((item, i) => (
                 <li
-                  key={item}
-                  className="flex items-center gap-3 text-navy/70 text-sm font-medium"
+                  key={i}
+                  className="relative flex items-center gap-3 text-navy/70 text-sm font-medium"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
-                  {item}
+                  <E path={`grow.items.${i}`}>{item}</E>
+                  <ItemTools path="grow.items" index={i} count={c.items.length} />
                 </li>
               ))}
+              <li><AddItem path="grow.items" template="نقطة جديدة" /></li>
             </ul>
           </div>
 

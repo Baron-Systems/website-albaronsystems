@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import type { HomeContent } from "@/lib/content/types";
+import { AddItem, E, EImage, ItemTools, useDraft } from "@/components/edit/EditContext";
+import { defaultHome } from "@/lib/content/defaults/home";
 
 const flowSteps = [
   "العميل",
@@ -10,7 +13,12 @@ const flowSteps = [
   "المخزون / المبيعات / المتابعة",
 ];
 
-export default function ConnectSection() {
+export default function ConnectSection({
+  content,
+}: {
+  content: HomeContent["connect"];
+}) {
+  const c = useDraft(content, "connect");
   const [revealed, setRevealed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -45,35 +53,29 @@ export default function ConnectSection() {
             }`}
           >
             <span className="inline-block text-gold font-bold text-xs tracking-[0.2em] mb-4">
-              03 / CONNECT
+              <E path="connect.kicker">{c.kicker}</E>
             </span>
             <h2 className="text-navy font-extrabold text-3xl md:text-4xl lg:text-5xl leading-[1.15] mb-6">
-              وجود رقمي يعمل مع أعمالك.
+              <E path="connect.title">{c.title}</E>
             </h2>
             <p className="text-navy/60 text-lg leading-relaxed mb-6">
-              وجودك على الإنترنت يجب أن يكون جزءًا من أعمالك، وليس مجرد واجهة
-              جميلة.
+              <E path="connect.text" multiline>{c.text}</E>
             </p>
             <ul className="flex flex-col gap-3 mb-8">
-              {[
-                "مواقع الشركات والمؤسسات",
-                "المتاجر الإلكترونية والكتالوجات",
-                "بوابات العملاء",
-                "منصات الطلب والحجز",
-                "ربط المواقع بالأنظمة الداخلية",
-              ].map((item) => (
+              {c.items.map((item, i) => (
                 <li
-                  key={item}
-                  className="flex items-center gap-3 text-navy/70 text-sm font-medium"
+                  key={i}
+                  className="relative flex items-center gap-3 text-navy/70 text-sm font-medium"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
-                  {item}
+                  <E path={`connect.items.${i}`}>{item}</E>
+                  <ItemTools path="connect.items" index={i} count={c.items.length} />
                 </li>
               ))}
+              <li><AddItem path="connect.items" template="نقطة جديدة" /></li>
             </ul>
             <p className="text-navy font-semibold text-lg leading-relaxed border-r-4 border-gold pr-4">
-              موقعك، عملاؤك، طلباتك وبياناتك يمكن أن تكون أجزاء مترابطة من نفس
-              المنظومة.
+              <E path="connect.highlight" multiline>{c.highlight}</E>
             </p>
           </div>
 
@@ -83,11 +85,10 @@ export default function ConnectSection() {
               revealed ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
             }`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/digital-platform-showcase.png"
-              alt="منصات رقمية حقيقية طوّرتها أنظمة البارون على أكثر من جهاز"
-              draggable={false}
+            <EImage
+              path="connect.image"
+              image={c.image}
+              original={defaultHome.connect.image.src}
               className="w-full h-auto object-contain drop-shadow-[0_30px_60px_rgba(1,35,80,0.15)]"
             />
 

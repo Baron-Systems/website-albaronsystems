@@ -1,8 +1,15 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import type { HomeContent } from "@/lib/content/types";
+import { E, useDraft } from "@/components/edit/EditContext";
 
-export default function VisionSection() {
+export default function VisionSection({
+  content,
+}: {
+  content: HomeContent["vision"];
+}) {
+  const c = useDraft(content, "vision");
   const [revealed, setRevealed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -35,7 +42,7 @@ export default function VisionSection() {
               revealed ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
             }`}
           >
-            OUR VISION
+            <E path="vision.kicker">{c.kicker}</E>
           </span>
 
           <h2
@@ -43,7 +50,7 @@ export default function VisionSection() {
               revealed ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
             }`}
           >
-            تقنية تفهم العمل، وتتطور معه.
+            <E path="vision.title">{c.title}</E>
           </h2>
 
           <p
@@ -51,7 +58,7 @@ export default function VisionSection() {
               revealed ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
             }`}
           >
-            نبني حلولًا تجعل العمل أوضح وأسهل وأكثر قدرة على النمو.
+            <E path="vision.text" multiline>{c.text}</E>
           </p>
         </div>
       </div>

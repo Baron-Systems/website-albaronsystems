@@ -2,8 +2,18 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import type { ContactContent, HomeContent } from "@/lib/content/types";
+import { E, useDraft } from "@/components/edit/EditContext";
+import { whatsappHref } from "@/lib/content/links";
 
-export default function CTASection() {
+export default function CTASection({
+  content,
+  contact,
+}: {
+  content: HomeContent["cta"];
+  contact: ContactContent;
+}) {
+  const c = useDraft(content, "cta");
   const [revealed, setRevealed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -66,7 +76,7 @@ export default function CTASection() {
             revealed ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >
-          لديك عمل تريد تطويره؟
+          <E path="cta.title">{c.title}</E>
         </h2>
 
         <p
@@ -74,7 +84,7 @@ export default function CTASection() {
             revealed ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
           }`}
         >
-          احكِ لنا كيف يعمل نشاطك اليوم، ونبدأ من هناك.
+          <E path="cta.text" multiline>{c.text}</E>
         </p>
 
         <div
@@ -83,10 +93,10 @@ export default function CTASection() {
           }`}
         >
           <Link
-            href="https://wa.me/"
+            href={whatsappHref(contact)}
             className="group inline-flex items-center justify-center gap-2.5 h-12 px-8 rounded-full bg-gold text-white font-bold text-[15px] hover:bg-gold-dark transition-colors duration-300"
           >
-            تحدث مع أنظمة البارون
+            <E path="cta.primaryCta">{c.primaryCta}</E>
             <svg
               width="16"
               height="16"
@@ -106,7 +116,7 @@ export default function CTASection() {
             href="/#solutions"
             className="inline-flex items-center justify-center h-12 px-8 rounded-full border border-navy/25 text-navy font-semibold text-[15px] hover:bg-navy hover:text-white hover:border-navy transition-colors duration-300"
           >
-            استكشف الحلول
+            <E path="cta.secondaryCta">{c.secondaryCta}</E>
           </Link>
         </div>
       </div>

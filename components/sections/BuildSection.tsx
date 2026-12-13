@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import type { HomeContent } from "@/lib/content/types";
+import { E, EImage, useDraft } from "@/components/edit/EditContext";
+import { defaultHome } from "@/lib/content/defaults/home";
 
 const chaosItems = [
   { label: "Excel", rotate: "-3deg", x: "8%", y: "12%" },
@@ -29,7 +32,12 @@ const stageCaptions = [
   "حل متكامل",
 ];
 
-export default function BuildSection() {
+export default function BuildSection({
+  content,
+}: {
+  content: HomeContent["build"];
+}) {
+  const c = useDraft(content, "build");
   const [revealed, setRevealed] = useState(false);
   const [stage, setStage] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
@@ -93,19 +101,18 @@ export default function BuildSection() {
         >
           <div className="max-w-xl">
             <span className="inline-block text-gold font-bold text-xs tracking-[0.2em] mb-4">
-              02 / BUILD
+              <E path="build.kicker">{c.kicker}</E>
             </span>
             <h2 className="text-navy font-extrabold text-3xl md:text-4xl lg:text-5xl leading-[1.15]">
-              ليست كل الأعمال تعمل بنفس الطريقة.
+              <E path="build.title">{c.title}</E>
             </h2>
           </div>
           <div className="max-w-md">
             <p className="text-navy/65 text-xl leading-relaxed mb-5">
-              لا نبدأ من نظام جاهز، بل من فهم طريقة عملك — ثم نصمم ونطوّر الحل
-              الذي يناسبك.
+              <E path="build.text" multiline>{c.text}</E>
             </p>
             <p className="text-navy font-bold text-xl border-r-4 border-gold pr-4">
-              عندك طريقة عمل خاصة؟ نبني الحل حولها.
+              <E path="build.highlight" multiline>{c.highlight}</E>
             </p>
           </div>
         </div>
@@ -262,11 +269,10 @@ export default function BuildSection() {
           <div className="relative">
             {/* Client-facing website — main, background layer */}
             <div className="relative w-full sm:w-[62%] rounded-2xl overflow-hidden border border-navy/8 shadow-xl shadow-navy/8">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/custom-solution-clinic-web.png"
-                alt="واجهة العميل — موقع مركز طبي طوّرته أنظمة البارون"
-                draggable={false}
+              <EImage
+                path="build.webImage"
+                image={c.webImage}
+                original={defaultHome.build.webImage.src}
                 className="w-full aspect-[16/11] object-cover object-top"
               />
               <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-navy/10 text-navy text-[11px] font-bold shadow-sm">
@@ -286,11 +292,10 @@ export default function BuildSection() {
               </div>
 
               <div className="rounded-2xl overflow-hidden border border-navy/15 shadow-2xl shadow-navy/25 bg-white">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/custom-solution-clinic-dashboard.png"
-                  alt="لوحة الإدارة — لوحة تحكم داخلية لإدارة حجوزات وتشغيل المركز"
-                  draggable={false}
+                <EImage
+                  path="build.dashboardImage"
+                  image={c.dashboardImage}
+                  original={defaultHome.build.dashboardImage.src}
                   className="w-full aspect-[16/10] object-cover object-top"
                 />
                 <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-navy/10 text-navy text-[11px] font-bold shadow-sm">
